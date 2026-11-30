@@ -45,6 +45,12 @@ describe('Microsoft Night talk', () => {
     expect(new Set(talk.slides.map((slide) => slide.id)).size).toBe(talk.slides.length);
   });
 
+  it('places "How does it know?" where the untangling slide used to be', () => {
+    const ids = talk.slides.map((slide) => slide.id);
+    expect(ids).not.toContain('untangle');
+    expect(ids[ids.indexOf('computed') + 1]).toBe('how');
+  });
+
   it('tunes the title in from noise', async () => {
     await open('intro');
     expect(text('intro-title')).not.toContain('Angular Signals');
@@ -169,7 +175,7 @@ describe('Microsoft Night talk', () => {
     expect(text('faq-answer-0')).toContain('RxJS');
   });
 
-  it('shows hand-synced state going stale, then the signal version staying correct', async () => {
+  it('shows hand-synced state going stale', async () => {
     await open('noise');
     await click('noise-add-guest');
     expect(text('noise-per-guest')).toBe('2.9');
@@ -179,13 +185,6 @@ describe('Microsoft Night talk', () => {
     await click('next-step');
     expect(text('noise-verdict')).toContain('Stale!');
     expect(el.querySelector('figure')!.textContent).toContain('forgot: this.enough');
-
-    await open('untangle');
-    await click('untangle-add-guest');
-    expect(text('untangle-per-guest')).toBe('2.9');
-    expect(text('untangle-enough')).toBe('❌ no');
-    await click('untangle-add-pizza');
-    expect(text('untangle-enough')).toBe('✅ yes');
   });
 
   it('contrasts a stale plain signal with a linkedSignal that resets', async () => {

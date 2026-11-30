@@ -12,19 +12,13 @@ Start 18:00 · 60 minutes · → or Space: next step · ←: step back · Reset 
 
 Start on the scrambled "noise" title while the pizza chatter settles. Thank Frank & Vincent.
 
-"I'm Ruan Hart, a full stack software engineer working on the Reisdocumenten team that is part of the VISA team. Been living in the Netherlands for 2years now. Ja, wij kunnen dit in het Nederlands doen, maarrrrr… let's Do KISS = Keep it simple stupid. ;)"
+"I'm Ruan Hart, a full stack software engineer from South Africa, living in the Netherlands for two years now. Ja, wij kunnen dit in het Nederlands doen, maar… let's keep it to English ;)"
 
 Click "📡 Tune in": tonight is about separating the signal from the noise.
 
 Goal: by the end you can explain what a signal is, how writable and computed signals work, and why they keep state from turning into a tangled web.
 
-What to expect:
- a bug we've all written, 
- signal(),
- computed() to fix it,
- how Angular knows what changed, 
- inkedSignal and effect in action,
- and a small code-along.
+What to expect (say it, don't show it): a bug we've all written, signal() and computed() to fix it, how Angular knows what changed, linkedSignal and effect in action, then a code-along.
 
 "Any questions before we begin?"
 
@@ -85,38 +79,11 @@ Bridge: "Let's use this to fix tonight's pizza order."
 
 ---
 
-## 6. Untangling the order
+## 6. How does it know?
 
 **18:23–18:28** · 5 min
 
-Same order, rebuilt. One idea per step:
-
-1. Sources: the two facts are signals. slices (8 per pizza) never changes, so it stays a plain constant: not everything needs to be a signal.
-2. computed(): the two derived values. Each one says what it is, not when to update it.
-3. Writes: each method changes only the fact. The live order appears; click "+ a hungry colleague": enough flips to ❌ no. Add a pizza: back to ✅.
-4. Show the graph: computed builds this from the reads. Nobody wrote it down, nobody can forget it.
-
-Easter egg: keep adding guests to 35 (with 13 pizzas). The view shows "3.0" but enough says ❌ no. Who notices? perGuest is really 2.97; the template only rounds it for display (toFixed(1)). The signal holds the truth; formatting is just presentation. Prove it on the DevTools slide, where the graph shows the raw value.
-
----
-
-## 7. Gotcha: a new value, not the same object
-
-**18:28–18:32** · 4 min
-
-Mutation quiz. Ask the room to predict before each click.
-
-Mutating a property doesn't call set(); returning the same object from update() isn't a new value (default equality is Object.is).
-
-Rule of thumb: treat signal values as immutable. This comes back in the code-along with the pizza list.
-
----
-
-## 8. How does it know?
-
-**18:32–18:37** · 5 min
-
-The "magic" moment, in plain words. Untangle showed it's always correct; this shows it's precise.
+The "magic" moment, in plain words: only the computeds that read a changed signal recalculate.
 
 1. Three signals: pizzas, drinks, guests.
 2. Two computeds; the live panel appears with a run counter for each. Ask: "If I click + guest, which ones run again?" Let the room answer, then click: both, because both read guests. Then + pizza: only perGuest. + drink: only drinksPerGuest.
@@ -128,9 +95,21 @@ If asked about branches (if/else inside computed): only the signals read on the 
 
 ---
 
-## 9. See the graph for real
+## 7. Gotcha: mutation doesn't notify signals
 
-**18:37–18:39** · 2 min
+**18:28–18:32** · 4 min
+
+Mutation quiz. Ask the room to predict before each click.
+
+Mutating a property doesn't call set(); returning the same object from update() isn't a new value (default equality is Object.is).
+
+Rule of thumb: treat signal values as immutable. This comes back in the code-along with the pizza list.
+
+---
+
+## 8. See the graph for real
+
+**18:32–18:34** · 2 min
 
 A quick peek, not a tour. Prepare it before the talk: Angular DevTools extension installed, DevTools docked so the room can see it.
 
@@ -138,17 +117,15 @@ A quick peek, not a tour. Prepare it before the talk: Angular DevTools extension
 2. Click "Show Signal Graph": pizzas and guests feed perGuest, which feeds enough, which feeds the template. The list from the previous slide, drawn.
 3. Click + guest and watch the nodes update.
 
-If nobody caught the "3.0 but ❌ no" easter egg on "Untangling the order", show it here: the graph shows perGuest's real value (2.97…), not the rounded one.
-
 Bonus if someone inspects another slide: you'll see helper signals like "guided" (the code-step highlighting). Real apps have noise in the graph too; select the component you care about.
 
 If DevTools misbehaves on the projector, skip it: "We'll use this properly in Part 2."
 
 ---
 
-## 10. Signals in modern Angular
+## 9. Signals in modern Angular
 
-**18:39–18:43** · 4 min
+**18:34–18:38** · 4 min
 
 Build the child component one line at a time, then wire it up.
 
@@ -159,9 +136,9 @@ Build the child component one line at a time, then wire it up.
 
 ---
 
-## 11. linkedSignal: derived, but editable
+## 10. linkedSignal: derived, but editable
 
-**18:43–18:47** · 4 min
+**18:38–18:42** · 4 min
 
 A problem, two wrong tries, then the fix. Use it; don't dissect it.
 
@@ -174,9 +151,9 @@ Teaser: "What if Family is still on the menu after the switch? Part 2: linkedSig
 
 ---
 
-## 12. effect: talk to the outside world
+## 11. effect: talk to the outside world
 
-**18:47–18:51** · 4 min
+**18:42–18:46** · 4 min
 
 The "pizzeria" is simulated: think an API call, localStorage, analytics, a chart library.
 
@@ -189,9 +166,9 @@ Keep it light. Part 2: cleanup (onCleanup), untracked reads, and why HTTP belong
 
 ---
 
-## 13. True or false?
+## 12. True or false?
 
-**18:51–18:53** · 2 min
+**18:46–18:48** · 2 min
 
 Read each claim, let the room shout true or false, then click to reveal.
 
@@ -199,9 +176,9 @@ One true, three false: each false one is a mistake from tonight (lazy computed, 
 
 ---
 
-## 14. Part 2 · casual Friday
+## 13. Part 2 · casual Friday
 
-**18:53–18:55** · 2 min
+**18:48–18:50** · 2 min
 
 Click one or two cards for a sneak peek; don't explain the code.
 
@@ -215,9 +192,9 @@ effect & linkedSignal for real: cleanup, untracked reads, keeping a previous cho
 
 ---
 
-## 15. Code-along
+## 14. Code-along
 
-**18:55–18:57** · 2 min
+**18:50–18:52** · 2 min
 
 Step 1 is live on the slide. Do it together: turn the two variables into signals, update() and set() them, Run (Ctrl/Cmd+Enter).
 
@@ -227,10 +204,10 @@ Step 1 is live on the slide. Do it together: turn the two variables into signals
 
 ---
 
-## 16. Questions
+## 15. Questions
 
-**18:57–19:00** · 3 min
+**18:52–19:00** · 8 min
 
-Take questions from the room first. If it's quiet, click one of the common questions to get it going.
+Use the time saved by removing the duplicate slide for questions. Take questions from the room first. If it's quiet, click one of the common questions to get it going.
 
 Remind: read-along and code-along links, Part 2 on a casual Friday.

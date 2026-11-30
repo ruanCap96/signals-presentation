@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  HostListener,
+  input,
+  linkedSignal,
+  signal,
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { sessionLinks } from '../shell/session';
@@ -20,6 +28,7 @@ export class Lab {
   private readonly exampleId = linkedSignal(() => this.initialExample() ?? labExamples[0].id);
   readonly hintVisible = signal(false);
   readonly solutionVisible = signal(false);
+  readonly failedAttempts = signal(0);
   readonly example = computed(
     () => this.examples.find((ex) => ex.id === this.exampleId()) ?? this.examples[0],
   );
@@ -29,6 +38,18 @@ export class Lab {
       this.exampleId.set(event.target.value);
       this.hintVisible.set(false);
       this.solutionVisible.set(false);
+      this.failedAttempts.set(0);
+    }
+  }
+
+  recordExecution(result: { output: string; error: string | null }): void {
+    const example = this.example();
+    if (!example.solution || !example.expectedOutput) return;
+
+    if (result.error || result.output !== example.expectedOutput) {
+      this.failedAttempts.update((attempts) => attempts + 1);
+    } else {
+      this.failedAttempts.set(0);
     }
   }
 
@@ -38,5 +59,20 @@ export class Lab {
 
   toggleSolution(): void {
     this.solutionVisible.update((visible) => !visible);
+  }
+
+  @HostListener('document:keydown', ['$event'])
+  revealSolutionSecretly(event: KeyboardEvent): void {
+    if (
+      event.code !== 'KeyS' ||
+      !event.altKey ||
+      !event.shiftKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+    event.preventDefault();
+    this.toggleSolution();
   }
 }

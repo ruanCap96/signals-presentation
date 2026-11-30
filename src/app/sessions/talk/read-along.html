@@ -7,15 +7,15 @@
   <section class="handout-section">
     <h1>Angular Signals · Separating the signal from the noise</h1>
     <p>
-      A read-along for the Microsoft Night talk (60 minutes), with an optional 30-minute
-      code-along. One running example: tonight's pizza order.
+      A read-along for the Microsoft Night talk (60 minutes), with an optional 30-minute code-along.
+      One running example: tonight's pizza order.
     </p>
     <h2>The noise</h2>
     <p>
       Hand-synced state: <code>pizzas</code> and <code>guests</code> are facts;
-      <code>slices</code> (8 per pizza) is a constant; <code>perGuest</code> and <code>enough</code> are derived. Every method
-      that writes a fact must remember to update every derived field. One forgotten line and the UI
-      says "enough pizza" with 2.9 slices each.
+      <code>slices</code> (8 per pizza) is a constant; <code>perGuest</code> and
+      <code>enough</code> are derived. Every method that writes a fact must remember to update every
+      derived field. One forgotten line and the UI says "enough pizza" with 2.9 slices each.
     </p>
     <h2>What exactly is a signal?</h2>
     <ul>
@@ -26,17 +26,14 @@
     <h2>computed(): derive, don't sync</h2>
     <ul>
       <li>
-        <code>perGuest = computed(() =&gt; slices * pizzas() / guests())</code>. The signals it reads become
-        its dependencies.
+        <code>perGuest = computed(() =&gt; slices * pizzas() / guests())</code>. The signals it
+        reads become its dependencies.
       </li>
-      <li>Lazy: it runs when read. Cached: it reruns only after a dependency changed. Read-only.</li>
+      <li>
+        Lazy: it runs when read. Cached: it reruns only after a dependency changed. Read-only.
+      </li>
       <li>Store the sources, derive everything else. There is no sync code left to forget.</li>
     </ul>
-    <h2>Gotcha: new value, not the same object</h2>
-    <p>
-      Default equality is <code>Object.is</code>. <code>order().push(pizza)</code> changes the
-      array without telling the signal. Use <code>order.update(list =&gt; [...list, pizza])</code>.
-    </p>
     <h2>How does it know?</h2>
     <ol>
       <li>
@@ -53,6 +50,11 @@
         refreshes views, not individual template lines.
       </li>
     </ol>
+    <h2>Gotcha: mutation doesn't notify signals</h2>
+    <p>
+      Default equality is <code>Object.is</code>. <code>order().push(pizza)</code> changes the array
+      without telling the signal. Use <code>order.update(list =&gt; [...list, pizza])</code>.
+    </p>
     <h2>Signals in modern Angular</h2>
     <ul>
       <li><code>input()</code> and <code>model()</code>: component inputs and two-way bindings.</li>
@@ -71,18 +73,20 @@
     </p>
     <h2>effect: talk to the outside world</h2>
     <p>
-      <code>effect(() =&gt; pizzeria.send(pizzas()))</code> runs once, then again after
-      the signals it read change. It is scheduled: three writes in one click give one run with the
-      final value. Do not use an effect to copy state into another signal — use
-      <code>computed()</code> or <code>linkedSignal()</code>. Part 2 covers cleanup, untracked reads
-      and HTTP with <code>httpResource</code>.
+      <code>effect(() =&gt; pizzeria.send(pizzas()))</code> runs once, then again after the signals
+      it read change. It is scheduled: three writes in one click give one run with the final value.
+      Do not use an effect to copy state into another signal — use <code>computed()</code> or
+      <code>linkedSignal()</code>. Part 2 covers cleanup, untracked reads and HTTP with
+      <code>httpResource</code>.
     </p>
   </section>
   <section class="handout-section">
     <h2>Code-along · ~25 minutes</h2>
     <p>
-      Open the <a routerLink="/lab" [queryParams]="{ example: 'pizza-1' }">code-along in the lab</a>.
-      No install needed. Each step has a hint, expected output and solution.
+      Open the
+      <a routerLink="/lab" [queryParams]="{ example: 'pizza-1' }">code-along in the lab</a>. No
+      install needed. Each step has a hint and expected output. Solutions unlock after five
+      unsuccessful runs.
     </p>
     <ol>
       <li>Turn the order into signals · 5 minutes.</li>

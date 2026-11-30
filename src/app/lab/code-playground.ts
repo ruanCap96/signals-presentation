@@ -7,6 +7,7 @@ import {
   input,
   OnDestroy,
   OnInit,
+  output,
   signal,
 } from '@angular/core';
 
@@ -20,6 +21,11 @@ export const PLAYGROUND_WORKER = new InjectionToken<() => Worker>('Playground wo
 
 const IDLE_OUTPUT = 'Use log(value) to show results. Click Run to execute.';
 
+export interface PlaygroundResult {
+  output: string;
+  error: string | null;
+}
+
 @Component({
   selector: 'app-code-playground',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -32,6 +38,7 @@ export class CodePlayground implements OnInit, OnDestroy {
   readonly output = signal(IDLE_OUTPUT);
   readonly error = signal<string | null>(null);
   readonly running = signal(false);
+  readonly executionComplete = output<PlaygroundResult>();
   private readonly createWorker = inject(PLAYGROUND_WORKER);
   private worker?: Worker;
   private timeout?: ReturnType<typeof setTimeout>;
@@ -60,23 +67,18 @@ export class CodePlayground implements OnInit, OnDestroy {
       const worker = this.createWorker();
       this.worker = worker;
       worker.onmessage = ({ data }: MessageEvent<{ lines: string[]; error: string | null }>) => {
-        this.output.set(data.lines.join('\n') || (data.error ? '' : 'Finished. No log output.'));
-        this.error.set(data.error);
-        this.stop();
+        this.complete(data.lines.join('\n'), data.error);
       };
       worker.onerror = (event) => {
         event.preventDefault();
-        this.error.set(event.message || 'The playground worker could not run.');
-        this.stop();
+        this.complete('', event.message || 'The playground worker could not run.');
       };
       this.timeout = setTimeout(() => {
-        this.error.set('Execution stopped after 3 seconds. Check for an infinite loop.');
-        this.stop();
+        this.complete('', 'Execution stopped after 3 seconds. Check for an infinite loop.');
       }, 3000);
       worker.postMessage(this.source());
     } catch (error) {
-      this.error.set(error instanceof Error ? error.message : String(error));
-      this.stop();
+      this.complete('', error instanceof Error ? error.message : String(error));
     }
   }
 
@@ -97,5 +99,12 @@ export class CodePlayground implements OnInit, OnDestroy {
     clearTimeout(this.timeout);
     this.timeout = undefined;
     this.running.set(false);
+  }
+
+  private complete(output: string, error: string | null): void {
+    this.output.set(output || (error ? '' : 'Finished. No log output.'));
+    this.error.set(error);
+    this.executionComplete.emit({ output, error });
+    this.stop();
   }
 }

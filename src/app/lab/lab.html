@@ -24,7 +24,7 @@
               {{ hintVisible() ? 'Hide hint' : 'Show hint' }}
             </button>
           }
-          @if (ex.solution) {
+          @if (ex.solution && failedAttempts() >= 5) {
             <button
               type="button"
               class="ghost"
@@ -49,7 +49,7 @@
         }
       </section>
     }
-    <app-code-playground [example]="ex.code" />
+    <app-code-playground [example]="ex.code" (executionComplete)="recordExecution($event)" />
   }
 </main>
 <footer class="controls">

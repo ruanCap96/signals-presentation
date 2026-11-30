@@ -13,7 +13,6 @@ import { NoiseSlide } from './slides/noise/noise.slide';
 import { Part2TeaserSlide } from './slides/part-2-teaser/part-2-teaser.slide';
 import { QuestionsSlide } from './slides/questions/questions.slide';
 import { TalkRecapSlide } from './slides/recap/recap.slide';
-import { UntangleSlide } from './slides/untangle/untangle.slide';
 import { WorkshopSlide } from './slides/workshop/workshop.slide';
 
 export const talk: Session = {
@@ -83,42 +82,28 @@ Ask: when does fullName run? Answer: when it is read, and only if a dependency c
 Bridge: "Let's use this to fix tonight's pizza order."`,
     },
     {
-      id: 'untangle',
-      title: 'Untangling the order',
-      lead: 'Two sources of truth, two derived values, zero sync code.',
-      minutes: 5,
-      interactive: true,
-      component: UntangleSlide,
-      notes: `Same order, rebuilt. One idea per step:
-1. Sources: the two facts are signals. slices (8 per pizza) never changes, so it stays a plain constant: not everything needs to be a signal.
-2. computed(): the two derived values. Each one says what it is, not when to update it.
-3. Writes: each method changes only the fact. The live order appears; click "+ a hungry colleague": enough flips to ❌ no. Add a pizza: back to ✅.
-4. Show the graph: computed builds this from the reads. Nobody wrote it down, nobody can forget it.
-Easter egg: keep adding guests to 35 (with 13 pizzas). The view shows "3.0" but enough says ❌ no. Who notices? perGuest is really 2.97; the template only rounds it for display (toFixed(1)). The signal holds the truth; formatting is just presentation. Prove it on the DevTools slide, where the graph shows the raw value.`,
-    },
-    {
-      id: 'gotcha',
-      title: 'Gotcha: a new value, not the same object',
-      minutes: 4,
-      interactive: true,
-      component: GotchaSlide,
-      notes: `Mutation quiz. Ask the room to predict before each click.
-Mutating a property doesn't call set(); returning the same object from update() isn't a new value (default equality is Object.is).
-Rule of thumb: treat signal values as immutable. This comes back in the code-along with the pizza list.`,
-    },
-    {
       id: 'how',
       title: 'How does it know?',
       lead: 'Only the computeds that read a signal recalculate.',
       minutes: 5,
       interactive: true,
       component: HowSlide,
-      notes: `The "magic" moment, in plain words. Untangle showed it's always correct; this shows it's precise.
+      notes: `The "magic" moment, in plain words: only the computeds that read a changed signal recalculate.
 1. Three signals: pizzas, drinks, guests.
 2. Two computeds; the live panel appears with a run counter for each. Ask: "If I click + guest, which ones run again?" Let the room answer, then click: both, because both read guests. Then + pizza: only perGuest. + drink: only drinksPerGuest.
 3. Show the lists: the highlighted lines are where the reads happen. Angular writes down each signal called while a computed runs, so it knows exactly who depends on what. No list to maintain, nothing to forget.
 Last line: computed is lazy and cached. It doesn't run until the first read; after that, reading it again returns the cached value until something on its list changes. (The template re-renders on every click, but the untouched computed returns its cached value: its counter doesn't move.)
 If asked about branches (if/else inside computed): only the signals read on the latest run count. That's Part 2 ("dynamic dependencies").`,
+    },
+    {
+      id: 'gotcha',
+      title: "Gotcha: mutation doesn't notify signals",
+      minutes: 4,
+      interactive: true,
+      component: GotchaSlide,
+      notes: `Mutation quiz. Ask the room to predict before each click.
+Mutating a property doesn't call set(); returning the same object from update() isn't a new value (default equality is Object.is).
+Rule of thumb: treat signal values as immutable. This comes back in the code-along with the pizza list.`,
     },
     {
       id: 'devtools',
@@ -130,7 +115,6 @@ If asked about branches (if/else inside computed): only the signals read on the 
 1. Angular tab → Components → select <app-devtools-slide>.
 2. Click "Show Signal Graph": pizzas and guests feed perGuest, which feeds enough, which feeds the template. The list from the previous slide, drawn.
 3. Click + guest and watch the nodes update.
-If nobody caught the "3.0 but ❌ no" easter egg on "Untangling the order", show it here: the graph shows perGuest's real value (2.97…), not the rounded one.
 Bonus if someone inspects another slide: you'll see helper signals like "guided" (the code-step highlighting). Real apps have noise in the graph too; select the component you care about.
 If DevTools misbehaves on the projector, skip it: "We'll use this properly in Part 2."`,
     },
@@ -209,10 +193,10 @@ effect & linkedSignal for real: cleanup, untracked reads, keeping a previous cho
     {
       id: 'questions',
       title: 'Questions',
-      minutes: 3,
+      minutes: 8,
       interactive: true,
       component: QuestionsSlide,
-      notes: `Take questions from the room first. If it's quiet, click one of the common questions to get it going.
+      notes: `Use the time saved by removing the duplicate slide for questions. Take questions from the room first. If it's quiet, click one of the common questions to get it going.
 Remind: read-along and code-along links, Part 2 on a casual Friday.`,
     },
   ],
