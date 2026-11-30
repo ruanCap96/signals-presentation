@@ -1,0 +1,56 @@
+<app-definition source="guide/signals#computed-signal-dependencies-are-dynamic"
+  >While <code>computed()</code> runs, Angular <em>writes down every signal it reads</em>.</app-definition
+>
+<section class="stage">
+  <div class="side">
+    <app-code
+      file="pizza-order.component.ts"
+      [code]="code"
+      [shown]="guided().shown"
+      [focus]="guided().focus"
+      [dimOthers]="guided().dimOthers"
+    />
+    <div class="verdict step" [class.step-hidden]="steps.current() < 2">
+      <p>
+        <code>perGuest</code> reads <strong>pizzas, guests</strong> ·
+        <code>drinksPerGuest</code> reads <strong>drinks, guests</strong>
+      </p>
+      <p data-testid="how-lazy">
+        <strong>Lazy &amp; cached:</strong> each runs on its first read, then reuses its value until
+        something on its list changes.
+      </p>
+    </div>
+  </div>
+  <div class="live step" [class.step-hidden]="steps.current() < 1">
+    <span class="live-tag">WHO RECALCULATES?</span>
+    <div class="order-stats">
+      <div>
+        <small>perGuest()</small><strong data-testid="how-per-guest">{{ perGuest() }}</strong>
+        <small data-testid="how-runs">ran {{ perGuestRuns }}×</small>
+      </div>
+      <div>
+        <small>drinksPerGuest()</small
+        ><strong data-testid="how-drinks-per-guest">{{ drinksPerGuest() }}</strong>
+        <small data-testid="how-drinks-runs">ran {{ drinksRuns }}×</small>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" class="ghost" data-testid="how-pizza" (click)="change('pizzas')">
+        + pizza ({{ pizzas() }})
+      </button>
+      <button type="button" class="ghost" data-testid="how-drink" (click)="change('drinks')">
+        + drink 🥤 ({{ drinks() }})
+      </button>
+      <button type="button" data-testid="how-guest" (click)="change('guests')">
+        + guest ({{ guests() }})
+      </button>
+    </div>
+    <p class="verdict" data-testid="how-verdict" aria-live="polite">
+      @if (reran(); as reran) {
+        <code>{{ last() }}</code> changed → recalculated <strong>{{ reran }}</strong>.
+      } @else {
+        Predict first: click <strong>+ guest</strong> — which ones run again?
+      }
+    </p>
+  </div>
+</section>

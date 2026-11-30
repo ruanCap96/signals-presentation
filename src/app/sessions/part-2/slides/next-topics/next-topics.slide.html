@@ -1,0 +1,14 @@
+<section class="next-topics-grid">
+  @for (topic of topics; track topic.name) {
+    <article>
+      <h2>
+        <code>{{ topic.name }}</code>
+      </h2>
+      <p>{{ topic.label }}</p>
+      <app-code [code]="topic.code" />
+    </article>
+  }
+  <p class="engine-caption">
+    A preview, not a recommendation to use every API everywhere. Part 2 is the deeper dive.
+  </p>
+</section>

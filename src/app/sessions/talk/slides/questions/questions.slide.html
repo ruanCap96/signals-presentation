@@ -1,0 +1,26 @@
+<section class="questions">
+  <h2>Questions?</h2>
+  <div class="faq">
+    @for (faq of faqs; track faq.q; let i = $index) {
+      <button
+        type="button"
+        class="faq-item"
+        [attr.aria-expanded]="open() === i"
+        [attr.data-testid]="'faq-' + i"
+        (click)="toggle(i)"
+      >
+        <strong>{{ faq.q }}</strong>
+        @if (open() === i) {
+          <span [attr.data-testid]="'faq-answer-' + i">{{ faq.a }}</span>
+        }
+      </button>
+    }
+  </div>
+  <div class="source-links">
+    <a routerLink="/talk/read-along" target="_blank">Read-along / save as PDF ↗</a>
+    <a routerLink="/lab" [queryParams]="{ example: 'pizza-1' }" target="_blank">Code-along ↗</a>
+    <a href="https://github.com/ruanCap96/signals-presentation" target="_blank" rel="noreferrer"
+      >Source repository ↗</a
+    >
+  </div>
+</section>

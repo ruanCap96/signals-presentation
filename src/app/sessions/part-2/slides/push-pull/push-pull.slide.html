@@ -1,0 +1,36 @@
+<section class="push-pull-layout">
+  <div class="push-pull-code">
+    <app-code [code]="code" />
+    <div class="push-pull-actions">
+      <button type="button" data-testid="change-price" (click)="changePrice()">
+        price.set(price() + 1)
+      </button>
+      <button type="button" data-testid="read-total" (click)="readTotal()">Read total()</button>
+    </div>
+  </div>
+  <div class="push-pull-graph">
+    <article>
+      <small>price · producer</small>
+      <strong data-testid="price">{{ price() }}</strong>
+      <span>quantity = {{ quantity() }}</span>
+    </article>
+    <span class="arrow">→</span>
+    <article class="computed-node">
+      <small>Last explicit total() read</small>
+      <strong data-testid="total">
+        @if (displayedTotal() === null) {
+          Not read yet
+        } @else {
+          {{ displayedTotal() }}
+        }
+      </strong>
+      <span
+        >Actual callback runs: <strong data-testid="total-runs">{{ displayedRuns() }}</strong></span
+      >
+    </article>
+  </div>
+  <p class="engine-caption">
+    Click Read twice, then change price twice. No template reads total(): the next explicit read
+    validates and recomputes. Live consumers also receive push notifications.
+  </p>
+</section>

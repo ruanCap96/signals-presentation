@@ -1,0 +1,42 @@
+<section class="source-layout">
+  <p class="source-intro">
+    Source landmarks, not a complete implementation. Read one getter, one setter, then the graph.
+  </p>
+  <div class="source-cards">
+    @for (snippet of snippets; track snippet.name) {
+      <article>
+        <h2>{{ snippet.name }}</h2>
+        <app-code [code]="snippet.code" />
+        <p>{{ snippet.description }}</p>
+      </article>
+    }
+  </div>
+  <div class="source-links">
+    <a class="source-link" [href]="sourceUrl" target="_blank" rel="noreferrer">graph.ts ↗</a>
+    <a
+      class="source-link"
+      href="https://github.com/angular/angular/blob/main/packages/core/primitives/signals/src/signal.ts"
+      target="_blank"
+      rel="noreferrer"
+      >signal.ts ↗</a
+    >
+    <a
+      class="source-link"
+      href="https://github.com/angular/angular/blob/main/packages/core/primitives/signals/src/computed.ts"
+      target="_blank"
+      rel="noreferrer"
+      >computed.ts ↗</a
+    >
+    <a
+      class="source-link"
+      href="https://www.youtube.com/watch?v=C_xXv27_gHg"
+      target="_blank"
+      rel="noreferrer"
+      >Inspired by Joshua Morony ↗</a
+    >
+  </div>
+  <p class="engine-caption">
+    Links follow upstream main and can differ from this demo. For an exact match, inspect the
+    installed package's source maps in DevTools.
+  </p>
+</section>

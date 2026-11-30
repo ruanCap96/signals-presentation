@@ -1,0 +1,16 @@
+<section class="stage">
+  <app-code [code]="code" />
+  <div class="live">
+    <span class="live-tag">SIMULATED EXTERNAL RECORDER</span>
+    <p>count = {{ count() }}</p>
+    <div class="actions">
+      <button type="button" data-testid="effect-add" (click)="increment()">Increment</button>
+    </div>
+    <pre class="event-log" data-testid="effect-log">{{ events.join('\n') }}</pre>
+    <p>Cleanup runs before the next execution and when the effect is destroyed.</p>
+  </div>
+</section>
+<p class="engine-caption">
+  Use computed() for derived state. Effects are for synchronizing with external systems, not copying
+  one signal into another.
+</p>

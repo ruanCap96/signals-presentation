@@ -1,0 +1,10 @@
+<section class="build-model">
+  <p>{{ stage().title }} · Predict the logs, then Run. Each step opens a fresh example.</p>
+  @for (example of [stage()]; track example.title) {
+    <app-code-playground [example]="example.code" />
+  }
+  <p class="engine-caption">
+    Teaching implementation, not Angular source. It omits version polling, live/non-live consumers,
+    scheduling and cached errors. Do not ship it as application infrastructure.
+  </p>
+</section>

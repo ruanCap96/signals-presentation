@@ -1,0 +1,20 @@
+<section class="hero" [class.tuned]="tuned()">
+  @if (tuned()) {
+    <h1 data-testid="intro-title">Angular <em>Signals</em></h1>
+    <p class="hero-title">Separating the signal from the noise</p>
+  } @else {
+    <h1 class="noise-title" data-testid="intro-title" aria-label="Angular Signals, scrambled">
+      A▒gu#ar S¡g▒@ls
+    </h1>
+    <p class="hero-title muted">…kshhh…</p>
+  }
+  <button
+    type="button"
+    [class.ghost]="tuned()"
+    data-testid="tune-in"
+    (click)="tuned.update((t) => !t)"
+  >
+    {{ tuned() ? '📡 Tuned in' : '📡 Tune in' }}
+  </button>
+  <p class="hero-sub">Ruan Hart · Microsoft Night</p>
+</section>

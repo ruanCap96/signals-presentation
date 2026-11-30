@@ -1,13 +1,15 @@
 <section class="stage">
   <app-code [code]="code" />
-  <div class="live flow-col">
-    <span class="pill rx">form.statusChanges</span>
-    <span class="pill rx">store.select(…)</span>
-    <span class="arrow">↓ toSignal</span>
-    <span class="pill">formInvalid() · isLoading()</span>
-    <span class="arrow">↓ computed</span>
-    <span class="pill">isDisabledSubmitButton()</span>
-    <span class="arrow">↓</span>
-    <span class="pill out">[disabled]</span>
+  <div class="live">
+    <span class="live-tag">LIVE · REAL FORM + SIMULATED STORE SELECTOR</span>
+    <label>Name <input data-testid="dialog-name" [formControl]="form.controls.name" /></label>
+    <p>Invalid: {{ formInvalid() }} · Saving: {{ isLoading() }}</p>
+    <button type="button" class="ghost" data-testid="dialog-saving" (click)="toggleSaving()">
+      Toggle saving
+    </button>
+    <button type="button" data-testid="dialog-submit" [disabled]="isDisabledSubmitButton()">
+      Save (demo only)
+    </button>
+    <p>One subscription per toSignal(), cleaned up with the component.</p>
   </div>
 </section>

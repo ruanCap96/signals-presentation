@@ -1,4 +1,4 @@
-import { computed, signal } from '@angular/core';
+import { computed, linkedSignal, signal } from '@angular/core';
 import { transform } from 'sucrase';
 
 addEventListener('message', ({ data }: MessageEvent<string>) => {
@@ -14,8 +14,8 @@ addEventListener('message', ({ data }: MessageEvent<string>) => {
 
   try {
     const { code } = transform(data, { transforms: ['typescript'], filePath: 'playground.ts' });
-    const run = new Function('signal', 'computed', 'log', `"use strict";\n${code}`);
-    run(signal, computed, log);
+    const run = new Function('signal', 'computed', 'linkedSignal', 'log', `"use strict";\n${code}`);
+    run(signal, computed, linkedSignal, log);
     postMessage({ lines, error: null });
   } catch (error) {
     postMessage({ lines, error: error instanceof Error ? error.message : String(error) });

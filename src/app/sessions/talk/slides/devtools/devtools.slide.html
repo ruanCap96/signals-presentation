@@ -1,0 +1,39 @@
+<app-definition source="tools/devtools"
+  >Angular DevTools can <em>draw the signal graph</em> of a component.</app-definition
+>
+<section class="stage">
+  <ol class="devtools-steps">
+    @for (instruction of instructions; track instruction; let i = $index) {
+      <li
+        [class.current]="steps.current() === i"
+        [class.done]="steps.current() > i"
+        [attr.data-testid]="'devtools-step-' + i"
+      >
+        {{ instruction }}
+      </li>
+    }
+  </ol>
+  <div class="live">
+    <span class="live-tag">INSPECT ME · &lt;app-devtools-slide&gt;</span>
+    <div class="order-stats">
+      <div>
+        <small>pizzas()</small><strong data-testid="devtools-pizzas">{{ pizzas() }}</strong>
+      </div>
+      <div>
+        <small>guests()</small><strong data-testid="devtools-guests">{{ guests() }}</strong>
+      </div>
+      <div>
+        <small>perGuest()</small><strong>{{ perGuest().toFixed(1) }}</strong>
+      </div>
+      <div>
+        <small>enough()</small><strong class="accent">{{ enough() ? '✅ yes' : '❌ no' }}</strong>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" data-testid="devtools-guest" (click)="guests.update((n) => n + 1)">
+        + guest
+      </button>
+      <button type="button" class="ghost" (click)="pizzas.update((n) => n + 1)">+ pizza</button>
+    </div>
+  </div>
+</section>

@@ -7,15 +7,21 @@
       Reset code
     </button>
   </div>
-  <textarea
-    aria-label="Playground code"
-    spellcheck="false"
-    autocapitalize="off"
-    autocomplete="off"
-    [value]="source()"
-    (input)="edit($event)"
-    (keydown)="onKeydown($event)"
-  ></textarea>
+  <div class="editor playground-editor">
+    <pre
+      aria-hidden="true"
+    ><code>@for (line of lines(); track $index) {<span class="line">@for (t of line; track $index) {<span [class]="'tok-' + t.kind">{{ t.text }}</span>}&#8203;</span>}</code></pre>
+    <textarea
+      aria-label="Playground code"
+      spellcheck="false"
+      autocapitalize="off"
+      autocomplete="off"
+      wrap="off"
+      [value]="source()"
+      (input)="edit($event)"
+      (keydown)="onKeydown($event)"
+    ></textarea>
+  </div>
   <div class="playground-output" role="status" aria-live="polite">
     <small>Output</small>
     <pre data-testid="code-output">{{ output() }}</pre>

@@ -1,0 +1,34 @@
+<app-definition source="guide/signals"
+  >Angular devs solved this before — <em>with a trade-off</em> every time.</app-definition
+>
+<div class="before-stage" [class.revealed]="steps.current() >= 2">
+<section class="compare before-compare">
+  <article>
+    <span class="tag before">Option 1 · a getter</span>
+    <app-code file="pizza-order.component.ts" [code]="getter" [focus]="guided().getter" />
+    <p class="verdict" data-testid="before-getter">
+      ✅ Never stale. ❌ Runs on <strong>every</strong> change detection check, even when nothing
+      it uses changed.
+    </p>
+  </article>
+  <article class="step" [class.step-hidden]="steps.current() < 1">
+    <span class="tag before">Option 2 · RxJS</span>
+    <app-code file="pizza-order.component.ts" [code]="rxjs" [focus]="guided().rxjs" />
+    <p class="verdict" data-testid="before-rxjs">
+      ✅ Precise updates. ❌ Subjects, operators and <code>| async</code> for one number.
+    </p>
+  </article>
+</section>
+<div
+  class="signals-reveal step"
+  [class.step-hidden]="steps.current() < 2"
+  data-testid="before-signals"
+>
+  <span class="sparkle" aria-hidden="true">✨</span>
+  <span class="sparkle" aria-hidden="true">✨</span>
+  <span class="sparkle" aria-hidden="true">✨</span>
+  <span class="tag now">With signals</span>
+  <app-code [code]="signals" />
+  <p>As simple as the getter. As precise as RxJS.</p>
+</div>
+</div>

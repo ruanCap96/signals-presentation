@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   inject,
   InjectionToken,
   input,
@@ -8,6 +9,8 @@ import {
   OnInit,
   signal,
 } from '@angular/core';
+
+import { highlight } from '../shared/code-block';
 
 export const PLAYGROUND_WORKER = new InjectionToken<() => Worker>('Playground worker', {
   providedIn: 'root',
@@ -25,6 +28,7 @@ const IDLE_OUTPUT = 'Use log(value) to show results. Click Run to execute.';
 export class CodePlayground implements OnInit, OnDestroy {
   readonly example = input.required<string>();
   readonly source = signal('');
+  protected readonly lines = computed(() => highlight(this.source()));
   readonly output = signal(IDLE_OUTPUT);
   readonly error = signal<string | null>(null);
   readonly running = signal(false);

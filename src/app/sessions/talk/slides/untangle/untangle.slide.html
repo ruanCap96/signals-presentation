@@ -1,0 +1,48 @@
+<app-definition
+  source="essentials/signals#computed-expressions"
+  >Store the <em>sources</em>. Derive everything else. Nothing left to forget.</app-definition
+>
+<section class="stage">
+  <app-code
+    file="pizza-order.component.ts · after"
+    [code]="code"
+    [shown]="guided().shown"
+    [focus]="guided().focus"
+  />
+  <div class="live step" [class.step-hidden]="steps.current() < 2">
+    <span class="live-tag">SAME ORDER, WITH SIGNALS</span>
+    <div class="order-stats">
+      <div>
+        <small>pizzas()</small><strong data-testid="untangle-pizzas">{{ pizzas() }}</strong>
+      </div>
+      <div>
+        <small>guests()</small><strong data-testid="untangle-guests">{{ guests() }}</strong>
+      </div>
+      <div>
+        <small>perGuest()</small
+        ><strong data-testid="untangle-per-guest">{{ perGuest().toFixed(1) }}</strong>
+      </div>
+      <div>
+        <small>enough()</small>
+        <strong data-testid="untangle-enough" class="accent">{{
+          enough() ? '✅ yes' : '❌ no'
+        }}</strong>
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" data-testid="untangle-add-guest" (click)="addGuest()">
+        + a hungry colleague
+      </button>
+      <button type="button" class="ghost" data-testid="untangle-add-pizza" (click)="addPizza()">
+        + one pizza
+      </button>
+    </div>
+    <div class="order-graph step" [class.step-hidden]="steps.current() < 3" aria-label="Dependencies">
+      <span class="pill">pizzas</span><span class="arrow">→</span><span class="pill out">perGuest</span
+      ><span class="arrow">→</span><span class="pill out">enough</span>
+      <span class="order-graph-join"
+        ><span class="pill">guests</span><span class="arrow">↗ perGuest</span></span
+      >
+    </div>
+  </div>
+</section>

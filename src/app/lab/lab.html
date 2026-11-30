@@ -2,19 +2,53 @@
   <header class="slide-head">
     <h1>Signals lab</h1>
     <p class="lead">
-      Free-form TypeScript in a Web Worker · <code>signal</code>, <code>computed</code> and
-      <code>log</code> are available
+      Free-form TypeScript in a Web Worker · <code>signal</code>, <code>computed</code>,
+      <code>linkedSignal</code> and <code>log</code> are available
     </p>
   </header>
   <label class="lab-picker">
     Example
-    <select aria-label="Example" data-testid="example" (change)="choose($event)">
+    <select data-testid="example" (change)="choose($event)">
       @for (ex of examples; track ex.id) {
         <option [value]="ex.id" [selected]="ex.id === example().id">{{ ex.label }}</option>
       }
     </select>
   </label>
   @for (ex of [example()]; track ex.id) {
+    @if (ex.challenge) {
+      <section class="lab-challenge">
+        <p>{{ ex.challenge }}</p>
+        <div class="actions">
+          @if (ex.hint) {
+            <button type="button" class="ghost" data-testid="toggle-hint" (click)="toggleHint()">
+              {{ hintVisible() ? 'Hide hint' : 'Show hint' }}
+            </button>
+          }
+          @if (ex.solution) {
+            <button
+              type="button"
+              class="ghost"
+              data-testid="toggle-solution"
+              (click)="toggleSolution()"
+            >
+              {{ solutionVisible() ? 'Hide solution' : 'Show solution' }}
+            </button>
+          }
+        </div>
+        @if (hintVisible() && ex.hint) {
+          <p class="lab-hint" data-testid="hint">{{ ex.hint }}</p>
+        }
+        @if (ex.expectedOutput) {
+          <details class="lab-expected">
+            <summary>Expected output after solving</summary>
+            <pre>{{ ex.expectedOutput }}</pre>
+          </details>
+        }
+        @if (solutionVisible() && ex.solution) {
+          <pre class="lab-solution" data-testid="solution">{{ ex.solution }}</pre>
+        }
+      </section>
+    }
     <app-code-playground [example]="ex.code" />
   }
 </main>

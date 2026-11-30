@@ -31,6 +31,11 @@ export class SessionShell {
     if (!this.steps()?.next()) this.goTo(this.slideIndex() + 1);
   }
 
+  /** Hides the last build-up step, or moves to the previous slide when there is none. */
+  back(): void {
+    if (!this.steps()?.prev()) this.goTo(this.slideIndex() - 1);
+  }
+
   resetDemo(): void {
     this.renderKey.update((key) => key + 1);
   }
@@ -70,7 +75,7 @@ export class SessionShell {
     if (delta !== undefined) {
       event.preventDefault();
       if (delta === 1) this.forward();
-      else this.goTo(this.slideIndex() - 1);
+      else this.back();
     } else if (event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
       this.goTo(event.key === 'Home' ? 0 : this.slides().length - 1);

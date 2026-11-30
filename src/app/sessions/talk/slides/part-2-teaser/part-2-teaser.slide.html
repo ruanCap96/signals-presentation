@@ -1,0 +1,20 @@
+<section class="next-topics-grid">
+  @for (topic of topics; track topic.id) {
+    <article>
+      <button
+        type="button"
+        class="teaser-toggle"
+        [attr.aria-expanded]="open() === topic.id"
+        [attr.data-testid]="'teaser-' + topic.id"
+        (click)="toggle(topic.id)"
+      >
+        <h2>{{ topic.title }}</h2>
+        <p>{{ topic.label }}</p>
+      </button>
+      @if (open() === topic.id) {
+        <app-code [attr.data-testid]="'preview-' + topic.id" [code]="topic.preview" />
+      }
+    </article>
+  }
+  <p class="engine-caption">Casual Friday · Part 2 — click a topic for a sneak peek.</p>
+</section>

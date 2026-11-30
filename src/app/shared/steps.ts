@@ -8,6 +8,8 @@ export interface Steps {
   /** Label of the next step, or null when everything is revealed. */
   readonly nextLabel: Signal<string | null>;
   next(): boolean;
+  /** Hides the last revealed step; false when already at the start. */
+  prev(): boolean;
 }
 
 /** Provided by the session shell so it can drive the current slide's steps. */
@@ -20,7 +22,10 @@ export class StepsHost {
  * `labels[i]` describes step i + 1; step 0 is what the slide starts with.
  * Must be called in an injection context (e.g. a component field initializer).
  */
-export function steps(labels: readonly string[], onNext?: (step: number) => void): Steps {
+export function steps(
+  labels: readonly string[],
+  onChange?: (step: number, direction: 1 | -1) => void,
+): Steps {
   const current = signal(0);
   const result: Steps = {
     current: current.asReadonly(),
@@ -29,7 +34,13 @@ export function steps(labels: readonly string[], onNext?: (step: number) => void
     next() {
       if (current() >= labels.length) return false;
       current.update((s) => s + 1);
-      onNext?.(current());
+      onChange?.(current(), 1);
+      return true;
+    },
+    prev() {
+      if (current() <= 0) return false;
+      current.update((s) => s - 1);
+      onChange?.(current(), -1);
       return true;
     },
   };

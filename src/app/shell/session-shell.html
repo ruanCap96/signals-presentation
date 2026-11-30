@@ -23,9 +23,9 @@
   <button
     type="button"
     class="ghost"
-    aria-label="Previous slide"
-    [disabled]="slideIndex() === 0"
-    (click)="goTo(slideIndex() - 1)"
+    aria-label="Back"
+    [disabled]="slideIndex() === 0 && !steps()?.current()"
+    (click)="back()"
   >
     ←
   </button>
@@ -43,17 +43,19 @@
   >
     →
   </button>
-  @if (steps()?.nextLabel(); as label) {
-    <button
-      type="button"
-      class="step-next"
-      data-testid="next-step"
-      [attr.aria-label]="'Next step: ' + label"
-      (click)="steps()!.next()"
-    >
-      <span class="step-count">{{ steps()!.current() + 1 }}/{{ steps()!.total }}</span>
-      <code>{{ label }}</code> →
-    </button>
+  @if (steps(); as activeSteps) {
+    @if (activeSteps.nextLabel(); as label) {
+      <button
+        type="button"
+        class="step-next"
+        data-testid="next-step"
+        [attr.aria-label]="'Next step: ' + label"
+        (click)="activeSteps.next()"
+      >
+        <span class="step-count">{{ activeSteps.current() + 1 }}/{{ activeSteps.total }}</span>
+        <code>{{ label }}</code> →
+      </button>
+    }
   }
   <span class="spacer"></span>
   @if (slide().interactive) {

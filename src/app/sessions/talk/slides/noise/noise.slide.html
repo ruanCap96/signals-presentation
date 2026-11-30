@@ -1,0 +1,60 @@
+<app-definition
+  source="essentials/signals#computed-expressions"
+  >Every derived value is <em>another place to forget an update</em>.</app-definition
+>
+<section class="stage">
+  <app-code
+    file="pizza-order.ts · plain TypeScript, no Angular yet"
+    [code]="code()"
+    [shown]="guided().shown"
+    [focus]="guided().focus"
+    [dimOthers]="guided().dimOthers"
+  />
+  @let v = view();
+  <div class="live step" [class.step-hidden]="steps.current() < 2">
+    <span class="live-tag">TONIGHT'S ORDER</span>
+    <div class="order-stats">
+      <div>
+        <small>pizzas</small><strong data-testid="noise-pizzas">{{ v.pizzas }}</strong>
+      </div>
+      <div>
+        <small>guests</small><strong data-testid="noise-guests">{{ v.guests }}</strong>
+      </div>
+      <div>
+        <small>slices / guest</small
+        ><strong data-testid="noise-per-guest">{{ v.perGuest }}</strong>
+      </div>
+      <div>
+        <small>enough pizza?</small>
+        <strong
+          data-testid="noise-enough"
+          class="accent"
+          [class.stale]="steps.current() >= 3 && v.stale"
+          >{{ v.enough ? '✅ yes' : '❌ no' }}</strong
+        >
+      </div>
+    </div>
+    <div class="actions">
+      <button type="button" data-testid="noise-add-guest" (click)="addGuest()">
+        + a hungry colleague
+      </button>
+      <button type="button" class="ghost" data-testid="noise-add-pizza" (click)="addPizza()">
+        + one pizza
+      </button>
+    </div>
+    <p
+      class="verdict step"
+      data-testid="noise-verdict"
+      aria-live="polite"
+      [class.step-hidden]="steps.current() < 3"
+    >
+      @if (v.stale) {
+        <strong>Stale!</strong> {{ v.perGuest }} slices each is not enough, but
+        <code>addGuest()</code> never updates <code>enough</code>. Only
+        <code>addPizza()</code> recalculates it — so adding a pizza "fixes" it by accident.
+      } @else {
+        Add hungry colleagues until there are fewer than 3 slices each…
+      }
+    </p>
+  </div>
+</section>

@@ -2,5 +2,5 @@
   @if (file()) {
     <figcaption>{{ file() }}</figcaption>
   }
-  <pre><code>@for (line of lines(); track $index) {<span class="line">@for (t of line; track $index) {<span [class]="'tok-' + t.kind">{{ t.text }}</span>}&#8203;</span>}</code></pre>
+  <pre><code>@for (line of lines(); track $index) {<span class="line" [class.later]="shown() !== null && $index >= shown()!" [class.focus]="focused().has($index + 1)" [class.dim]="dimOthers() && focused().size > 0 && !focused().has($index + 1)">@for (t of line; track $index) {<span [class]="'tok-' + t.kind">{{ t.text }}</span>}&#8203;</span>}</code></pre>
 </figure>

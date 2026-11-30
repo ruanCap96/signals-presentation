@@ -1,0 +1,20 @@
+<section class="stage code-along-stage">
+  <div class="side workshop-steps">
+    <ol>
+      <li>The order as signals</li>
+      <li>Untangle with <code>computed()</code></li>
+      <li>Add a pizza, don't mutate</li>
+      <li>Bonus: <code>linkedSignal()</code></li>
+    </ol>
+    <p class="verdict">{{ step.challenge }}</p>
+    <a
+      class="workshop-link"
+      routerLink="/lab"
+      [queryParams]="{ example: 'pizza-1' }"
+      target="_blank"
+      data-testid="code-along-link"
+      >Open all steps in the lab ↗</a
+    >
+  </div>
+  <app-code-playground [example]="step.code" />
+</section>

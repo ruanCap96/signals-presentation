@@ -13,7 +13,7 @@ export type Scope = Record<string, unknown>;
 export function runLiveCode(source: string, names: readonly string[]): Scope {
   const loop = highlight(source)
     .flat()
-    .find((t) => t.kind === 'plain' && (t.text === 'while' || t.text === 'for'));
+    .find((t) => t.kind === 'control' && (t.text === 'while' || t.text === 'for'));
   if (loop) {
     throw new Error(`\`${loop.text}\` loops are disabled on slides. Try them in /lab.`);
   }
@@ -110,10 +110,12 @@ export function liveCode<T>(
     edited: computed(() => source() !== baseline()),
     steps: createSteps(
       steps.map((s) => s.label),
-      (step) => {
-        const append = (code: string) => `${code.trimEnd()}\n\n${steps[step - 1].code}`;
-        baseline.update(append);
-        source.update(append);
+      (step, direction) => {
+        const join = (code: string, next: string) => `${code.trimEnd()}\n\n${next}`;
+        baseline.set(steps.slice(0, step).reduce((code, s) => join(code, s.code), initial));
+        // Forward keeps the presenter's live edits; back returns to that step's code.
+        if (direction === 1) source.update((code) => join(code, steps[step - 1].code));
+        else source.set(baseline());
         apply();
       },
     ),

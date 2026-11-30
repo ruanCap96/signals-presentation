@@ -1,0 +1,187 @@
+<main class="talk-handout">
+  <nav class="handout-toolbar" aria-label="Read-along actions">
+    <a routerLink="/talk">Back to slides</a>
+    <a routerLink="/lab">Open the lab</a>
+    <button type="button" (click)="print()">Print / save as PDF</button>
+  </nav>
+  <section class="handout-section">
+    <h1>Angular Signals · Separating the signal from the noise</h1>
+    <p>
+      A read-along for the Microsoft Night talk (60 minutes), with an optional 30-minute
+      code-along. One running example: tonight's pizza order.
+    </p>
+    <h2>The noise</h2>
+    <p>
+      Hand-synced state: <code>pizzas</code> and <code>guests</code> are facts;
+      <code>slices</code> (8 per pizza) is a constant; <code>perGuest</code> and <code>enough</code> are derived. Every method
+      that writes a fact must remember to update every derived field. One forgotten line and the UI
+      says "enough pizza" with 2.9 slices each.
+    </p>
+    <h2>What exactly is a signal?</h2>
+    <ul>
+      <li>A value that tells Angular when it changes: <code>guests = signal(10)</code>.</li>
+      <li>Read it by calling it: <code>guests()</code>.</li>
+      <li>Write with <code>set(12)</code> or <code>update(n =&gt; n + 1)</code>.</li>
+    </ul>
+    <h2>computed(): derive, don't sync</h2>
+    <ul>
+      <li>
+        <code>perGuest = computed(() =&gt; slices * pizzas() / guests())</code>. The signals it reads become
+        its dependencies.
+      </li>
+      <li>Lazy: it runs when read. Cached: it reruns only after a dependency changed. Read-only.</li>
+      <li>Store the sources, derive everything else. There is no sync code left to forget.</li>
+    </ul>
+    <h2>Gotcha: new value, not the same object</h2>
+    <p>
+      Default equality is <code>Object.is</code>. <code>order().push(pizza)</code> changes the
+      array without telling the signal. Use <code>order.update(list =&gt; [...list, pizza])</code>.
+    </p>
+    <h2>How does it know?</h2>
+    <ol>
+      <li>
+        <strong>Reads create dependencies.</strong> While a computed or template runs, Angular
+        records which signals it reads. Dependencies can change between runs.
+      </li>
+      <li>
+        <strong>Push the change, pull the value.</strong> A write notifies live consumers; a
+        computed recomputes only when it is read and something changed. A write never runs a
+        computed synchronously.
+      </li>
+      <li>
+        <strong>Signals inform change detection.</strong> Angular still runs change detection and
+        refreshes views, not individual template lines.
+      </li>
+    </ol>
+    <h2>Signals in modern Angular</h2>
+    <ul>
+      <li><code>input()</code> and <code>model()</code>: component inputs and two-way bindings.</li>
+      <li><code>viewChild()</code>, <code>contentChildren()</code>: queries as signals.</li>
+      <li>
+        <code>toSignal()</code>, <code>toObservable()</code>: RxJS still handles streams and events.
+      </li>
+      <li>Zoneless: this deck runs without zone.js.</li>
+    </ul>
+    <h2>linkedSignal: derived, but editable</h2>
+    <p>
+      A pizza size is derived from the chosen pizza but also user-editable. A
+      <code>computed</code> is read-only; a plain <code>signal</code> goes stale.
+      <code>linkedSignal(() =&gt; sizes()[0])</code> is writable and resets when the pizza changes.
+      Part 2: keep the previous choice when it is still valid.
+    </p>
+    <h2>effect: talk to the outside world</h2>
+    <p>
+      <code>effect(() =&gt; pizzeria.send(pizzas()))</code> runs once, then again after
+      the signals it read change. It is scheduled: three writes in one click give one run with the
+      final value. Do not use an effect to copy state into another signal — use
+      <code>computed()</code> or <code>linkedSignal()</code>. Part 2 covers cleanup, untracked reads
+      and HTTP with <code>httpResource</code>.
+    </p>
+  </section>
+  <section class="handout-section">
+    <h2>Code-along · ~25 minutes</h2>
+    <p>
+      Open the <a routerLink="/lab" [queryParams]="{ example: 'pizza-1' }">code-along in the lab</a>.
+      No install needed. Each step has a hint, expected output and solution.
+    </p>
+    <ol>
+      <li>Turn the order into signals · 5 minutes.</li>
+      <li>Untangle the derived fields with <code>computed()</code> · 7 minutes.</li>
+      <li>Add a pizza without mutating · 6 minutes.</li>
+      <li>Bonus: fix the Calzone with <code>linkedSignal()</code> · 7 minutes.</li>
+    </ol>
+    <p>Predict before you run. Explain one surprise to your neighbour.</p>
+  </section>
+  <section class="handout-section">
+    <h2>Part 2 preview · open the box</h2>
+    <p>
+      Part 2 steps through Angular's signal source in the debugger, inspired by
+      <a href="https://www.youtube.com/watch?v=C_xXv27_gHg">Joshua Morony's code-reading approach</a
+      >. In DevTools Sources, find <code>signalSetFn</code> or <code>producerAccessed</code> in the
+      source-mapped Angular dependency and follow
+      <code>signalSetFn → signalValueChanged → producerNotifyConsumers</code>, then
+      <code>producerUpdateValueVersion</code> and <code>consumerPollProducersForChange</code>.
+      <a href="https://github.com/angular/angular/tree/main/packages/core/primitives/signals/src"
+        >Upstream primitives</a
+      >
+      can differ from your installed package.
+    </p>
+    <p>
+      The following is an original teaching model, not Angular source. The lab's "Deep dive"
+      challenges build it step by step.
+    </p>
+  </section>
+  <section class="handout-section">
+    <h2>1. A getter and a setter</h2>
+    <p>
+      A closure is enough to hold a value. The getter is callable; the setter replaces the captured
+      value.
+    </p>
+    <app-code [code]="getter" />
+    <p>Expected output: <code>1</code>, then <code>2</code>. No Angular APIs are used here.</p>
+  </section>
+  <section class="handout-section">
+    <h2>2. Reads register the current consumer</h2>
+    <p>
+      Set an active consumer while it reads. Changed writes notify the remembered callbacks. Restore
+      the previous consumer even when reading fails.
+    </p>
+    <app-code [code]="tracking" />
+    <p>
+      The equal second write does not send another notification. This stage does not yet remove
+      stale dependencies; the next version does.
+    </p>
+  </section>
+  <section class="handout-section">
+    <h2>3. A lazy cached computed</h2>
+    <p>
+      The invalidation path marks the cache dirty. Only the read path calls the calculation. Each
+      fresh evaluation replaces the previous dependency set.
+    </p>
+    <app-code [code]="model" />
+  </section>
+  <section class="handout-section">
+    <h2>Predict, then run</h2>
+    <app-code [code]="demo" />
+    <p>
+      Before the first read there are zero calculations. Two reads share one cached calculation. A
+      write does not calculate immediately; the next read produces <code>8</code> and raises the run
+      count to two.
+    </p>
+    <p>
+      This toy uses eager invalidation rather than Angular's version polling and live/non-live
+      consumer optimizations. It does not implement framework scheduling or cached errors. Do not
+      copy it into application infrastructure.
+    </p>
+    <h2>Part 2 · choose the right tool</h2>
+    <dl>
+      <dt>computed</dt>
+      <dd>Read-only state derived from other signal state. Start here.</dd>
+      <dt>effect</dt>
+      <dd>
+        Synchronize with an external system. Register cleanup; do not copy derived state into
+        another signal.
+      </dd>
+      <dt>linkedSignal</dt>
+      <dd>A writable selection that resets or adapts when its source changes.</dd>
+      <dt>resource / httpResource</dt>
+      <dd>
+        Represent async reads with loading, errors, values and cancellation. The offline demo uses
+        resource; httpResource integrates HTTP.
+      </dd>
+      <dt>toSignal</dt>
+      <dd>
+        Subscribe once to an Observable and read its current value as a signal. initialValue is not
+        an error fallback; requireSync needs a synchronous initial emission.
+      </dd>
+    </dl>
+  </section>
+  <section class="handout-section">
+    <h2>After the session</h2>
+    <p>
+      <a routerLink="/part-2">Part 2</a> covers the debugger walk-through, the build-your-own model,
+      effect cleanup, linkedSignal, an offline resource with error recovery, and a reactive form
+      connected through toSignal.
+    </p>
+  </section>
+</main>

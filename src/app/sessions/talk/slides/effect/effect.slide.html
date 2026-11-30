@@ -1,0 +1,35 @@
+<app-definition source="guide/signals/effect"
+  >The last API to reach for: <em>sync signals to things that aren't signals</em>.</app-definition
+>
+<section class="stage">
+  <div class="side">
+    <app-code file="pizza-order.component.ts" [code]="code" [focus]="guided().effect" />
+    <app-code
+      class="step"
+      file="the most common mistake"
+      [class.step-hidden]="steps.current() < 1"
+      [code]="antiPattern"
+      [focus]="guided().mistake"
+    />
+  </div>
+  <div class="live">
+    <span class="live-tag">SIMULATED PIZZERIA</span>
+    <div class="big accent" data-testid="effect-pizzas">{{ pizzas() }} 🍕</div>
+    <div class="actions">
+      <button type="button" data-testid="effect-add" (click)="addPizza()">+ one pizza</button>
+      <button type="button" class="ghost" data-testid="effect-add-three" (click)="addThree()">
+        + 3 in one click
+      </button>
+    </div>
+    <pre class="event-log" data-testid="effect-sent">{{ sent.join('\n') }}</pre>
+    <ul class="effect-fits step" data-testid="effect-fits" [class.step-hidden]="steps.current() < 3">
+      @for (fit of fits; track fit) {
+        <li>✅ {{ fit }}</li>
+      }
+    </ul>
+    <p class="verdict">
+      Runs once to start, then after changes — <strong>scheduled</strong>, not on every
+      <code>set()</code>.
+    </p>
+  </div>
+</section>

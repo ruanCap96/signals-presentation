@@ -1,0 +1,27 @@
+<section class="stage">
+  <app-code [code]="code" />
+  <div class="live">
+    <span class="live-tag">DEPENDENT, BUT STILL WRITABLE</span>
+    <p>Choose a session:</p>
+    <div class="actions">
+      @for (option of options(); track option) {
+        <button
+          type="button"
+          [attr.data-testid]="'choose-' + option"
+          [attr.aria-pressed]="selected() === option"
+          (click)="selected.set(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+    <strong class="accent" data-testid="linked-selection">{{ selected() }}</strong>
+    <button type="button" class="ghost" data-testid="replace-options" (click)="replaceOptions()">
+      Replace available sessions
+    </button>
+    <p>
+      Unlike computed(), you can set it. Unlike an unrelated signal(), it resets when its source
+      changes.
+    </p>
+  </div>
+</section>

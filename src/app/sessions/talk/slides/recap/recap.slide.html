@@ -1,0 +1,21 @@
+<p class="recap-ask">True or false? Call it, then click.</p>
+<section class="recap-claims">
+  @for (c of claims; track c.claim; let i = $index) {
+    <button
+      type="button"
+      class="recap-claim"
+      [class.true]="revealed().includes(i) && c.truth"
+      [class.false]="revealed().includes(i) && !c.truth"
+      [attr.data-testid]="'claim-' + i"
+      (click)="reveal(i)"
+    >
+      <code>{{ c.claim }}</code>
+      @if (revealed().includes(i)) {
+        <strong [attr.data-testid]="'verdict-' + i">{{ c.truth ? '✅ True' : '❌ False' }}</strong>
+        <span>{{ c.why }}</span>
+      } @else {
+        <span class="muted">?</span>
+      }
+    </button>
+  }
+</section>

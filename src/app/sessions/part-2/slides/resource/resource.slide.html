@@ -1,0 +1,26 @@
+<section class="stage">
+  <app-code [code]="code" />
+  <div class="live">
+    <span class="live-tag">OFFLINE ASYNC LOADER · 400 MS</span>
+    <div class="actions">
+      <button type="button" data-testid="resource-one" (click)="sessionId.set(1)">
+        Foundations
+      </button>
+      <button type="button" data-testid="resource-two" (click)="sessionId.set(2)">
+        Under the hood
+      </button>
+      <button type="button" class="ghost" data-testid="resource-fail" (click)="sessionId.set(3)">
+        Simulate error
+      </button>
+    </div>
+    <p data-testid="resource-status">Status: {{ session.status() }}</p>
+    @if (session.isLoading()) {
+      <p data-testid="resource-loading">Loading session...</p>
+    } @else if (session.error(); as error) {
+      <p class="playground-error" role="alert" data-testid="resource-error">{{ error.message }}</p>
+    } @else if (session.hasValue()) {
+      <strong class="accent" data-testid="resource-value">{{ session.value() }}</strong>
+    }
+    <p>Change params to load again. A new request aborts the previous one.</p>
+  </div>
+</section>

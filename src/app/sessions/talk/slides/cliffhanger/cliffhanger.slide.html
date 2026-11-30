@@ -1,0 +1,61 @@
+<app-definition
+  source="guide/signals/linked-signal"
+  >Some state is <em>derived</em> and <em>user-editable</em> at the same time.</app-definition
+>
+<section class="stage">
+  <div class="side">
+    <app-code
+      file="what we know so far"
+      [code]="problem"
+      [shown]="guided().shown"
+      [focus]="guided().focus"
+    />
+    <app-code
+      class="step"
+      file="linkedSignal"
+      [class.step-hidden]="steps.current() < 3"
+      [code]="answer"
+    />
+  </div>
+  <div class="live">
+    <span class="live-tag">ORDER A PIZZA</span>
+    <div class="actions">
+      @for (name of pizzaNames; track name) {
+        <button
+          type="button"
+          [class.ghost]="pizza() !== name"
+          [attr.aria-pressed]="pizza() === name"
+          [attr.data-testid]="'pizza-' + name"
+          (click)="choosePizza(name)"
+        >
+          {{ name }}
+        </button>
+      }
+    </div>
+    <div class="actions">
+      @for (option of sizes(); track option) {
+        <button
+          type="button"
+          class="ghost"
+          [attr.data-testid]="'size-' + option"
+          (click)="chooseSize(option)"
+        >
+          {{ option }}
+        </button>
+      }
+    </div>
+    <div class="order-stats">
+      <div class="step" [class.step-hidden]="steps.current() < 2">
+        <small>signal()</small><strong data-testid="naive-size">{{ naiveSize() }}</strong>
+      </div>
+      <div class="step" [class.step-hidden]="steps.current() < 3">
+        <small>linkedSignal()</small
+        ><strong class="accent" data-testid="linked-size">{{ size() }}</strong>
+      </div>
+    </div>
+    <p class="verdict">
+      Pick <strong>Family</strong>, then switch to <strong>Calzone</strong>. Part 2: keep the
+      choice when it's still valid.
+    </p>
+  </div>
+</section>

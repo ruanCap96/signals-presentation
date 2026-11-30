@@ -22,8 +22,9 @@ export interface Session {
 export const totalMinutes = (session: Session) =>
   session.slides.reduce((sum, s) => sum + s.minutes, 0);
 
+// Part 1 (/part-1) and Part 2 (/part-2) stay reachable by URL; they're hidden from the
+// navigation for the Microsoft Night talk.
 export const sessionLinks = [
-  { path: '/part-1', label: 'Part 1' },
-  { path: '/part-2', label: 'Part 2' },
+  { path: '/talk', label: 'Talk' },
   { path: '/lab', label: 'Lab' },
 ] as const;

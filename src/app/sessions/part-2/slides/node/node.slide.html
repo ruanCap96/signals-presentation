@@ -1,0 +1,26 @@
+<section class="engine-layout">
+  <div class="engine-copy">
+    <p class="eyebrow">PUBLIC API</p>
+    <app-code [code]="code" />
+    <p>A signal is a callable getter. Calling it reads the current value.</p>
+  </div>
+  <div class="engine-node">
+    <span class="live-tag">CONCEPTUAL INTERNAL NODE</span>
+    <div>
+      <small>value</small><strong data-testid="node-value">{{ count() }}</strong>
+    </div>
+    <div>
+      <small>version</small><strong data-testid="node-version">{{ version() }}</strong>
+    </div>
+    <button type="button" data-testid="node-increment" (click)="increment()">
+      count.set(count() + 1)
+    </button>
+    <button type="button" class="ghost" data-testid="node-same" (click)="setSame()">
+      Set the same value
+    </button>
+  </div>
+  <p class="engine-caption">
+    Conceptual model, not an internal inspector. Default equality is Object.is; the same value does
+    not advance the version. The node is not a public API.
+  </p>
+</section>
